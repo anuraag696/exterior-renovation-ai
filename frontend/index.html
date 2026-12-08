@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FacadeAI — Architectural Exterior Renovation &amp; Cost Atelier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/assets/styles.css?v=2" />
+</head>
+<body>
+  <!-- Subtle tactile paper grain overlay -->
+  <svg class="grain-overlay" aria-hidden="true">
+    <filter id="paperGrain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch" />
+    </filter>
+    <rect width="100%" height="100%" filter="url(#paperGrain)" />
+  </svg>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">FA</div>
+      <div class="brand-copy">
+        <span class="brand-title">FacadeAI</span>
+        <span class="brand-sub">Exterior Atelier</span>
+      </div>
+    </div>
+
+    <nav class="stepper" id="stepper" aria-label="Renovation workflow">
+      <button class="step-btn active" data-step="1"><span class="step-num">01</span> Upload</button>
+      <span class="step-sep">/</span>
+      <button class="step-btn" data-step="2" disabled><span class="step-num">02</span> Structure</button>
+      <span class="step-sep">/</span>
+      <button class="step-btn" data-step="3" disabled><span class="step-num">03</span> Material Studio</button>
+      <span class="step-sep">/</span>
+      <button class="step-btn" data-step="4" disabled><span class="step-num">04</span> Areas &amp; Cost</button>
+      <span class="step-sep">/</span>
+      <button class="step-btn" data-step="5" disabled><span class="step-num">05</span> Report</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <span id="projectBadge" class="project-badge hidden"></span>
+      <button class="btn btn-hairline btn-sm hover-lift" id="btnSavedProjects">Saved Archive</button>
+      <button class="btn btn-hairline btn-sm hover-lift" id="btnDocs">Specs &amp; Docs</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <div id="alertBanner" class="alert-banner hidden"></div>
+
+    <!-- STAGE 1: ASYMMETRIC EDITORIAL UPLOAD & REFERENCE STUDIES -->
+    <section id="stage1" class="stage active">
+      <div class="editorial-split">
+        <div class="editorial-primary gsap-reveal">
+          <div class="eyebrow">01 / PRE-CONSTRUCTION ELEVATION CAPTURE</div>
+          <h1 class="display-xl">
+            Envision your <em>exterior renovation</em> before scaffolding goes up.
+          </h1>
+          <p class="lead-copy">
+            Upload a daytime front elevation of a residential building. We verify optical sharpness and
+            lighting, map structural planes, synthesize material finishes, and calculate transparent
+            quantities and labor costs.
+          </p>
+
+          <div class="form-row inline-field">
+            <label for="projectNameInput">Project Title</label>
+            <input type="text" id="projectNameInput" placeholder="e.g., Sharma Residence Facade Refresh" />
+          </div>
+
+          <div id="dropZone" class="drop-zone hover-lift">
+            <svg class="arch-glyph" viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+              <path d="M6 42H58M12 42V22L32 8L52 22V42" />
+              <rect x="27" y="27" width="10" height="15" />
+              <rect x="17" y="24" width="6" height="7" />
+              <rect x="41" y="24" width="6" height="7" />
+              <path d="M2 24L32 3L62 24" stroke-dasharray="2 2" />
+            </svg>
+            <div class="drop-title">Drop front-elevation photograph here</div>
+            <div class="drop-sub">JPG, PNG, WEBP &bull; Minimum 480 &times; 360 px &bull; Clear daylight framing</div>
+            <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" hidden />
+            <button type="button" class="btn btn-ink hover-lift" id="btnBrowseFile">Choose Exterior Photo</button>
+          </div>
+
+          <div id="uploadQualityPanel" class="quality-panel hidden"></div>
+        </div>
+
+        <aside class="editorial-rail gsap-reveal">
+          <div class="rail-header">
+            <div class="eyebrow">02 / REFERENCE STUDIES</div>
+            <h2 class="display-md">Instant Architectural Plates</h2>
+            <p class="muted small">Select a residential typology to test structural mapping, texture rendering, and costing immediately.</p>
+          </div>
+          <div id="samplesGrid" class="samples-editorial-grid"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- STAGE 2: STRUCTURE IDENTIFICATION & REGION EDITOR -->
+    <section id="stage2" class="stage">
+      <div class="stage-head gsap-reveal">
+        <div>
+          <div class="eyebrow">02 / STRUCTURAL PLANE MAPPING</div>
+          <h2 class="display-lg">Inspect &amp; Refine Detected Surfaces</h2>
+        </div>
+        <div class="toolbar-btns">
+          <button class="btn btn-hairline hover-lift" id="btnToggleDrawMode">+ Draw Region</button>
+          <button class="btn btn-terracotta hover-lift" id="btnSaveRegions">Save Regions &amp; Continue &rarr;</button>
+        </div>
+      </div>
+
+      <div class="asymmetric-drafting">
+        <div class="drafting-canvas-pane gsap-reveal">
+          <div class="editor-stage-wrap" id="regionEditorWrap">
+            <img id="regionBaseImg" alt="House Exterior" />
+            <svg id="regionOverlaySvg" class="overlay-svg"></svg>
+          </div>
+
+          <div class="legend-bar">
+            <span><i class="dot" style="background:#2f5d8a"></i> Main Walls</span>
+            <span><i class="dot" style="background:#1c7c9c"></i> Windows</span>
+            <span><i class="dot" style="background:#2c6e58"></i> Balconies</span>
+            <span><i class="dot" style="background:#b4691e"></i> Pillars</span>
+            <span><i class="dot" style="background:#6d4b7d"></i> Parapet / Trim</span>
+            <span><i class="dot" style="background:#a64b2a"></i> Gate / Porch</span>
+            <span><i class="dot" style="background:#56534d"></i> Roof Edges</span>
+          </div>
+        </div>
+
+        <aside class="drafting-ledger-pane gsap-reveal">
+          <div class="pane-title-row">
+            <span class="eyebrow">MAPPED REGIONS (<span id="regionCount">0</span>)</span>
+            <span class="muted small">Drag polygon boxes or handles</span>
+          </div>
+          <div id="regionInspector" class="inspector-box hidden"></div>
+          <div id="regionList" class="region-list"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- STAGE 3: DESIGN & MATERIAL STUDIO + VISUALIZATION -->
+    <section id="stage3" class="stage">
+      <div class="stage-head gsap-reveal">
+        <div>
+          <div class="eyebrow">03 / MATERIAL SPECIFICATION &amp; RENDER</div>
+          <h2 class="display-lg">Architectural Finish Studio</h2>
+        </div>
+        <div class="variant-bar">
+          <label class="mono-label">VARIANT</label>
+          <select id="variantSelect"></select>
+          <button class="btn btn-hairline btn-sm hover-lift" id="btnNewVariant">+ Save Variant</button>
+        </div>
+      </div>
+
+      <div class="studio-asymmetric">
+        <div class="viz-pane gsap-reveal">
+          <div class="viz-controls-top">
+            <div class="view-mode-group">
+              <button class="mode-btn active" data-mode="slider">Before / After</button>
+              <button class="mode-btn" data-mode="sidebyside">Diptych</button>
+              <button class="mode-btn" data-mode="after">Redesigned</button>
+            </div>
+            <label class="checkbox-inline" id="aiToggleWrap" title="Uses Gemini Image Editing when GEMINI_API_KEY is configured on server">
+              <input type="checkbox" id="useAiRenderToggle" />
+              <span>AI Photorealistic Pass <small id="aiStatusTag" class="muted"></small></span>
+            </label>
+          </div>
+
+          <div id="compareViewport" class="compare-viewport">
+            <div id="sliderModeWrap" class="slider-wrap">
+              <img id="compareOrigImg" class="compare-img" alt="Original House" />
+              <div id="compareAfterLayer" class="after-layer">
+                <img id="compareRenderImg" class="compare-img" alt="Redesigned House" />
+              </div>
+              <div id="sliderDivider" class="slider-divider">
+                <div class="slider-knob">&#8596;</div>
+              </div>
+              <span class="img-tag tag-left">BEFORE</span>
+              <span class="img-tag tag-right">AFTER</span>
+            </div>
+
+            <div id="sideBySideWrap" class="side-by-side hidden">
+              <div class="sbs-pane">
+                <span class="sbs-label">BEFORE</span>
+                <img id="sbsOrigImg" alt="Original" />
+              </div>
+              <div class="sbs-pane">
+                <span class="sbs-label">AFTER</span>
+                <img id="sbsRenderImg" alt="Redesigned" />
+              </div>
+            </div>
+
+            <div id="afterOnlyWrap" class="after-only hidden">
+              <img id="afterOnlyImg" alt="Redesigned" />
+            </div>
+          </div>
+
+          <div class="render-footer">
+            <div class="cost-readout-inline">
+              <span class="mono-label">ESTIMATED TOTAL</span>
+              <strong id="liveTotalBadge" class="serif-figure">INR 0</strong>
+              <button class="btn-text-link" id="btnGoToEstimate">Inspect Area &amp; Cost Ledger &rarr;</button>
+            </div>
+            <button class="btn btn-terracotta hover-lift" id="btnApplyRender">Apply Materials &amp; Render</button>
+          </div>
+        </div>
+
+        <aside class="catalog-pane gsap-reveal">
+          <div class="form-row">
+            <label>01. Target Structural Section</label>
+            <select id="targetRegionSelect"></select>
+          </div>
+
+          <div class="assigned-summary" id="assignedSummary"></div>
+
+          <div class="form-row">
+            <label>02. Filter Material Family</label>
+            <div class="filter-chips" id="categoryChips">
+              <button class="chip active" data-cat="all">All</button>
+              <button class="chip" data-cat="paint">Paint</button>
+              <button class="chip" data-cat="texture_finish">Texture</button>
+              <button class="chip" data-cat="stone_cladding">Stone</button>
+              <button class="chip" data-cat="tiles">Tiles</button>
+              <button class="chip" data-cat="panels">Panels</button>
+              <button class="chip" data-cat="glass_railing">Glass Rail</button>
+              <button class="chip" data-cat="metal_railing">Metal Rail</button>
+            </div>
+          </div>
+
+          <div class="tint-row">
+            <label class="small muted">Custom Tint:</label>
+            <input type="color" id="customColorPicker" value="#EAE3D5" />
+            <label class="checkbox-inline small"><input type="checkbox" id="useCustomColor" /> Override swatch</label>
+          </div>
+
+          <div id="materialCatalogGrid" class="catalog-grid"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- STAGE 4: SURFACE AREA & COST ESTIMATION -->
+    <section id="stage4" class="stage">
+      <div class="stage-head gsap-reveal">
+        <div>
+          <div class="eyebrow">04 / QUANTITY SURVEY &amp; TRANSPARENT COSTING</div>
+          <h2 class="display-lg">Surface Areas &amp; Material Ledger</h2>
+        </div>
+        <button class="btn btn-terracotta hover-lift" id="btnProceedReport">Review &amp; Download Report &rarr;</button>
+      </div>
+
+      <!-- Asymmetric Editorial Financial Banner (replaces uniform 4-card gradient KPI grid) -->
+      <div class="ledger-hero gsap-reveal" id="estimateKpiRow"></div>
+
+      <!-- Scale Calibration Bar -->
+      <div class="sheet-section gsap-reveal">
+        <div class="sheet-head">
+          <div>
+            <div class="eyebrow">CALIBRATION PARAMETERS</div>
+            <p class="muted small">Anchor pixel-to-foot ratio using architectural references or measured facade width.</p>
+          </div>
+          <button class="btn btn-ink btn-sm hover-lift" id="btnRecalcCalib">Recalculate Areas</button>
+        </div>
+
+        <div class="calib-grid">
+          <div class="form-row">
+            <label>Reference Object</label>
+            <select id="calibRefType">
+              <option value="standard_window">Standard Window (4 ft)</option>
+              <option value="standard_door">Standard Door (7 ft)</option>
+              <option value="gate_standard">Main Gate (6 ft)</option>
+              <option value="floor_height">Floor Height (10 ft/story)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Reference Height (ft)</label>
+            <input type="number" id="calibRefHeightFt" step="0.5" min="1" max="40" value="4.0" />
+          </div>
+          <div class="form-row">
+            <label>Facade Width (ft)</label>
+            <input type="number" id="calibBuildingWidth" step="1" min="8" max="200" placeholder="Auto" />
+          </div>
+          <div class="form-row">
+            <label>Stories</label>
+            <input type="number" id="calibStories" min="1" max="6" value="2" />
+          </div>
+          <div class="form-row">
+            <label>Perspective Factor</label>
+            <input type="number" id="calibPerspective" step="0.02" min="0.90" max="1.40" value="1.08" />
+          </div>
+          <div class="form-row checkbox-col">
+            <label>Openings</label>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="calibDeductWindows" checked />
+              <span>Deduct windows</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="est-asymmetric gsap-reveal">
+        <div class="sheet-section">
+          <div class="eyebrow">SURFACE AREA BREAKDOWN</div>
+          <p class="muted small">Enter tape-measured overrides (sq ft or rft) where available.</p>
+          <div class="table-scroll">
+            <table class="data-table" id="areaTable">
+              <thead>
+                <tr>
+                  <th>Section</th>
+                  <th>Type</th>
+                  <th class="num">Gross sq ft</th>
+                  <th class="num">Deduct</th>
+                  <th class="num">Net sq ft</th>
+                  <th class="num">Span rft</th>
+                  <th class="num">Override</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="sheet-section">
+          <div class="eyebrow">CATEGORY DISTRIBUTION</div>
+          <p class="muted small">Scaled by cost share (charcoal: material, terracotta: labor).</p>
+          <div id="categoryBars" class="category-bars"></div>
+        </div>
+      </div>
+
+      <div class="sheet-section gsap-reveal">
+        <div class="eyebrow">ITEMIZED QUANTITIES &amp; LIVE RATE SCHEDULE</div>
+        <p class="muted small">Adjust wastage %, material rate, or labor rate inline for instant recalculation.</p>
+        <div class="table-scroll">
+          <table class="data-table ledger-table" id="costTable">
+            <thead>
+              <tr>
+                <th>Section</th>
+                <th>Material &amp; Coverage</th>
+                <th class="num">Net Qty</th>
+                <th class="num">Wastage %</th>
+                <th class="num">Order Units</th>
+                <th class="num">Mat. Rate</th>
+                <th class="num">Labor Rate</th>
+                <th class="num">Material</th>
+                <th class="num">Labor</th>
+                <th class="num">Total</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 5: REPORT GENERATION -->
+    <section id="stage5" class="stage">
+      <div class="stage-head gsap-reveal">
+        <div>
+          <div class="eyebrow">05 / CONTRACTOR DISCUSSION DOSSIER</div>
+          <h2 class="display-lg">Pre-Construction Specification &amp; Quote</h2>
+        </div>
+        <div class="toolbar-btns">
+          <button class="btn btn-terracotta hover-lift" id="btnDownloadPdf">Download PDF Dossier</button>
+          <button class="btn btn-hairline hover-lift" id="btnDownloadJson">Export JSON</button>
+        </div>
+      </div>
+      <div id="reportPreviewArea" class="report-preview gsap-reveal"></div>
+    </section>
+  </main>
+
+  <!-- SAVED PROJECTS MODAL -->
+  <div id="projectsModal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="display-md">Saved Project Archive</h3>
+        <button class="btn btn-hairline btn-sm" id="closeProjectsModal">&#10005;</button>
+      </div>
+      <div id="savedProjectsList" class="saved-projects-list"></div>
+    </div>
+  </div>
+
+  <!-- ARCHITECTURE & DOCS MODAL -->
+  <div id="docsModal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content modal-wide">
+      <div class="modal-header">
+        <h3 class="display-md">System Architecture, Workflow &amp; Methodology</h3>
+        <button class="btn btn-hairline btn-sm" id="closeDocsModal">&#10005;</button>
+      </div>
+      <div class="docs-tabs">
+        <button class="chip active" data-doc="architecture">System Architecture</button>
+        <button class="chip" data-doc="workflow">User Workflow</button>
+        <button class="chip" data-doc="estimation">Estimation &amp; Limitations</button>
+      </div>
+      <pre id="docsContent" class="docs-pre">Loading documentation...</pre>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="/assets/app.js?v=2"></script>
+</body>
+</html>
